@@ -1,0 +1,12 @@
+<resources>
+    <strings>
+        <string id="AppName">OrangeBright</string>
+    </strings>
+    <bitmaps>
+        <bitmap id="LauncherIcon" filename="icon.png" />
+    </bitmaps>
+    <layouts>
+        <layout id="WatchFace">
+        </layout>
+    </layouts>
+</resources>

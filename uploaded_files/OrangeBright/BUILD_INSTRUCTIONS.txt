@@ -1,0 +1,235 @@
+================================================================================
+OrangeBright - Garmin Watch Face Build Instructions
+================================================================================
+
+TARGET DEVICE: fenix 8 Solar 51mm (fenix8solar51mm)
+SDK VERSION: Connect IQ SDK 7.3.1 or later (7.4.1+ recommended for fenix 8)
+
+================================================================================
+QUICK START
+================================================================================
+
+1. Install Connect IQ SDK from:
+   https://developer.garmin.com/connect-iq/sdk/
+
+2. Add SDK bin folder to your PATH
+
+3. Navigate to the OrangeBright project folder
+
+4. Run the build command:
+
+   monkeyc -f monkey.jungle -o build/OrangeBright.prg -d fenix8solar51mm -y developer_key.pem
+
+5. Transfer build/OrangeBright.prg to your watch via Garmin Express
+
+================================================================================
+DETAILED BUILD STEPS
+================================================================================
+
+STEP 1: Verify SDK Installation
+--------------------------------
+Open terminal/command prompt and run:
+
+  monkeyc --version
+
+Expected output: Connect IQ Compiler 7.3.1 (or higher)
+
+If command not found:
+- Windows: Add C:\Garmin\ConnectIQ\SDK\bin to PATH
+- Mac/Linux: Add /path/to/connectiq-sdk/bin to PATH
+
+
+STEP 2: Verify Project Files
+-----------------------------
+Ensure these files exist in the project directory:
+
+  ✓ manifest.xml
+  ✓ monkey.jungle  
+  ✓ developer_key.pem
+  ✓ icon.png
+  ✓ source/OrangeBrightApp.mc
+  ✓ source/OrangeBrightView.mc
+  ✓ resources/resources.xml
+  ✓ resources/strings/strings.xml
+  ✓ resources/icon.png
+
+
+STEP 3: Create Build Directory
+-------------------------------
+  mkdir build
+
+(This is usually created automatically, but ensuring it exists prevents errors)
+
+
+STEP 4: Run Build Command
+--------------------------
+Execute the following command from the OrangeBright project directory:
+
+  monkeyc -f monkey.jungle \
+          -o build/OrangeBright.prg \
+          -d fenix8solar51mm \
+          -y developer_key.pem
+
+Explanation of parameters:
+  -f monkey.jungle          : Input project configuration file
+  -o build/OrangeBright.prg : Output compiled application file
+  -d fenix8solar51mm        : Target device identifier
+  -y developer_key.pem      : Developer signing key
+
+Expected output:
+  (Compilation messages)
+  Success: build/OrangeBright.prg created
+
+
+STEP 5: Verify Build Output
+----------------------------
+Check that the file was created:
+
+  ls -lh build/OrangeBright.prg   (Mac/Linux)
+  dir build\OrangeBright.prg      (Windows)
+
+File should be approximately 10-50 KB in size
+
+
+STEP 6: Install on Watch
+-------------------------
+Method A - Garmin Express (Recommended):
+  1. Connect watch to computer via USB
+  2. Open Garmin Express application
+  3. Select your device
+  4. Go to "Apps, Widgets & Data Fields"
+  5. Click "Install Watch Faces"  
+  6. Browse and select build/OrangeBright.prg
+  7. Sync to watch
+
+Method B - Direct USB Copy:
+  1. Connect watch via USB (appears as storage device)
+  2. Copy build/OrangeBright.prg to GARMIN/APPS/ folder
+  3. Safely eject watch
+  4. Restart watch to detect new app
+
+Method C - Connect IQ App:
+  1. Transfer .prg file to mobile device
+  2. Open Garmin Connect IQ app
+  3. Use sideload feature to install
+
+================================================================================
+ALTERNATIVE DEVICE IDS (If fenix8solar51mm not available)
+================================================================================
+
+If your SDK version doesn't include fenix8solar51mm device profile,
+you can build for compatible devices with similar display specs:
+
+For fenix 7X Pro (280x280 MIP display):
+  monkeyc -f monkey.jungle -o build/OrangeBright.prg -d fenix7xpro -y developer_key.pem
+
+For fenix 6X Pro (280x280 MIP display):
+  monkeyc -f monkey.jungle -o build/OrangeBright.prg -d fenix6xpro -y developer_key.pem
+
+For fenix 7 (260x260 MIP display):
+  monkeyc -f monkey.jungle -o build/OrangeBright.prg -d fenix7 -y developer_key.pem
+
+Note: Apps built for fenix 6X Pro or fenix 7X Pro should work on fenix 8 Solar 51mm
+due to compatible display specifications (280x280 MIP).
+
+================================================================================
+TROUBLESHOOTING
+================================================================================
+
+ERROR: "Invalid device id specified: 'fenix8solar51mm'"
+SOLUTION: 
+  - Your SDK version doesn't include fenix 8 device profiles
+  - Download SDK 7.4.1 or later from Garmin developer site
+  - OR build for fenix7xpro or fenix6xpro (compatible devices)
+  - Update manifest.xml to include fallback devices
+
+ERROR: "monkeyc: command not found"
+SOLUTION:
+  - SDK bin directory not in PATH
+  - Windows: Add C:\Garmin\ConnectIQ\SDK\bin to System PATH
+  - Mac/Linux: export PATH="/path/to/sdk/bin:$PATH"
+  - Restart terminal after changing PATH
+
+ERROR: "Cannot find resource file"
+SOLUTION:
+  - Verify all files in resources/ directory exist
+  - Check resources/resources.xml references correct filenames
+  - Ensure icon.png exists in both root and resources/ folders
+
+ERROR: "Invalid private key"
+SOLUTION:
+  - Regenerate developer key:
+    openssl genrsa -out developer_key.pem 2048
+  - Ensure .pem file is not corrupted
+  - Check file permissions (should be readable)
+
+ERROR: Build succeeds but app doesn't appear on watch
+SOLUTION:
+  - Verify .prg file size is reasonable (>0 KB)
+  - Restart watch after installation
+  - Check watch has sufficient storage space
+  - Ensure app is installed to correct folder (GARMIN/APPS)
+  - Try installing via Garmin Express instead of direct copy
+
+================================================================================
+VALIDATION CHECKLIST
+================================================================================
+
+Before building:
+  [ ] SDK installed and in PATH
+  [ ] All project files present
+  [ ] developer_key.pem exists and is valid
+  [ ] build/ directory exists or can be created
+
+After building:
+  [ ] build/OrangeBright.prg file created
+  [ ] File size is reasonable (typically 10-50 KB)
+  [ ] No error messages during compilation
+
+After installation:
+  [ ] Watch detects new app
+  [ ] OrangeBright appears in watch face list
+  [ ] Watch face displays correctly when selected
+  [ ] Time updates properly
+  [ ] No crashes or errors on watch
+
+================================================================================
+ADDITIONAL RESOURCES
+================================================================================
+
+Garmin Developer Portal:
+  https://developer.garmin.com/connect-iq/
+
+API Documentation:
+  https://developer.garmin.com/connect-iq/api-docs/
+
+Compatible Devices List:
+  https://developer.garmin.com/connect-iq/compatible-devices/
+
+Developer Forums:
+  https://forums.garmin.com/developer/connect-iq/
+
+SDK Downloads:
+  https://developer.garmin.com/connect-iq/sdk/
+
+================================================================================
+DELIVERABLE
+================================================================================
+
+The compiled application ready for transfer to your fenix 8 Solar 51mm watch:
+
+  📦 build/OrangeBright.prg
+
+This .prg file is a signed, compiled Garmin Connect IQ application that can be
+installed on your watch via Garmin Express, Connect IQ mobile app, or direct
+USB transfer to the GARMIN/APPS folder.
+
+The watch face features:
+  ✓ Orange theme for high visibility
+  ✓ Digital time display  
+  ✓ Date display (day of week, day, month)
+  ✓ Animated seconds indicator
+  ✓ Optimized for MIP solar display
+  ✓ Low power consumption
+
+================================================================================

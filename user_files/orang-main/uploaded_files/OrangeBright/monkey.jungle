@@ -1,0 +1,8 @@
+project.manifest = manifest.xml
+
+# Base sources
+base.sourcePath = source
+base.resourcePath = resources
+
+# Strings
+base.lang.eng = resources/strings/strings.xml

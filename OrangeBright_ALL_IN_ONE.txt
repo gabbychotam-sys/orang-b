@@ -1,0 +1,359 @@
+════════════════════════════════════════════════════════════════════════
+  🟠 OrangeBright - כל הקבצים בקובץ אחד
+════════════════════════════════════════════════════════════════════════
+
+הוראות: העתק כל קובץ לתיקייה המתאימה
+
+════════════════════════════════════════════════════════════════════════
+📄 FILE: source/OrangeBrightApp.mc
+════════════════════════════════════════════════════════════════════════
+
+using Toybox.Application as App;
+using Toybox.WatchUi as Ui;
+
+class OrangeBrightApp extends App.AppBase {
+
+    function initialize() {
+        AppBase.initialize();
+    }
+
+    // onStart() is called on application start up
+    function onStart(state) {
+    }
+
+    // onStop() is called when your application is exiting
+    function onStop(state) {
+    }
+
+    // Return the initial view of your application here
+    function getInitialView() {
+        return [ new OrangeBrightView() ];
+    }
+
+}
+
+════════════════════════════════════════════════════════════════════════
+📄 FILE: source/OrangeBrightView.mc
+════════════════════════════════════════════════════════════════════════
+
+using Toybox.WatchUi as Ui;
+using Toybox.Graphics as Gfx;
+using Toybox.System as Sys;
+using Toybox.Lang as Lang;
+using Toybox.Time as Time;
+using Toybox.Time.Gregorian as Calendar;
+
+class OrangeBrightView extends Ui.WatchFace {
+
+    function initialize() {
+        WatchFace.initialize();
+    }
+
+    // Load your resources here
+    function onLayout(dc) {
+        // No layout needed - we draw everything manually
+    }
+
+    // Called when this View is brought to the foreground
+    function onShow() {
+    }
+
+    // Update the view
+    function onUpdate(dc) {
+        // Get dimensions
+        var width = dc.getWidth();
+        var height = dc.getHeight();
+        
+        // Clear screen with ORANGE background (not black!)
+        dc.setColor(Gfx.COLOR_ORANGE, Gfx.COLOR_ORANGE);
+        dc.clear();
+        
+        // Get the current time
+        var clockTime = Sys.getClockTime();
+        var today = Calendar.info(Time.now(), Time.FORMAT_LONG);
+        
+        // Format time string
+        var timeString = Lang.format("$1$:$2$", [clockTime.hour.format("%02d"), clockTime.min.format("%02d")]);
+        
+        // Draw time in WHITE
+        dc.setColor(Gfx.COLOR_WHITE, Gfx.COLOR_TRANSPARENT);
+        dc.drawText(width / 2, height / 2 - 40, Gfx.FONT_NUMBER_HOT, timeString, Gfx.TEXT_JUSTIFY_CENTER | Gfx.TEXT_JUSTIFY_VCENTER);
+        
+        // Hebrew weekdays (1=Sunday, 7=Saturday)
+        var weekdays = ["ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת"];
+        
+        // Hebrew months (1=January, 12=December)
+        var months = ["ינואר", "פברואר", "מרץ", "אפריל", "מאי", "יוני", "יולי", "אוגוסט", "ספטמבר", "אוקטובר", "נובמבר", "דצמבר"];
+        
+        // Get day of week and month names in Hebrew
+        var dayName = weekdays[today.day_of_week - 1];
+        var monthName = months[today.month - 1];
+        
+        // Format date string in Hebrew
+        var dateString = Lang.format("$1$ • $2$ $3$", [dayName, today.day, monthName]);
+        
+        // Draw date in WHITE
+        dc.setColor(Gfx.COLOR_WHITE, Gfx.COLOR_TRANSPARENT);
+        dc.drawText(width / 2, height / 2 + 20, Gfx.FONT_MEDIUM, dateString, Gfx.TEXT_JUSTIFY_CENTER | Gfx.TEXT_JUSTIFY_VCENTER);
+        
+        // Draw seconds indicator (optional - small circle that moves)
+        var secondsAngle = (clockTime.sec / 60.0) * Math.PI * 2 - (Math.PI / 2);
+        var radius = 15;
+        var centerX = width / 2;
+        var centerY = height / 2 + 55;
+        
+        dc.setColor(Gfx.COLOR_WHITE, Gfx.COLOR_TRANSPARENT);
+        dc.fillCircle(centerX + radius * Math.cos(secondsAngle), centerY + radius * Math.sin(secondsAngle), 4);
+    }
+
+    // Called when this View is removed from the screen
+    function onHide() {
+    }
+
+    // The user has just looked at their watch
+    function onExitSleep() {
+    }
+
+    // Terminate any active timers and prepare for slow updates
+    function onEnterSleep() {
+    }
+
+}
+
+════════════════════════════════════════════════════════════════════════
+📄 FILE: manifest.xml
+════════════════════════════════════════════════════════════════════════
+
+<iq:manifest xmlns:iq="http://www.garmin.com/xml/connectiq" version="3">
+    <iq:application entry="OrangeBrightApp" id="7a1e5c3d9b2f4e6a" launcherIcon="@Drawables.LauncherIcon" minApiLevel="3.0.0" name="@Strings.AppName" type="watchface" version="1.0.0">
+        <iq:products>
+            <iq:product id="fenix8solar51mm"/>
+        </iq:products>
+        <iq:permissions/>
+        <iq:languages>
+            <iq:language>eng</iq:language>
+        </iq:languages>
+        <iq:barrels/>
+    </iq:application>
+</iq:manifest>
+
+════════════════════════════════════════════════════════════════════════
+📄 FILE: monkey.jungle
+════════════════════════════════════════════════════════════════════════
+
+project.manifest = manifest.xml
+
+# Base sources
+base.sourcePath = source
+base.resourcePath = resources
+
+# Strings
+base.lang.eng = resources/strings/strings.xml
+
+════════════════════════════════════════════════════════════════════════
+📄 FILE: resources/resources.xml
+════════════════════════════════════════════════════════════════════════
+
+<resources>
+    <strings>
+        <string id="AppName">OrangeBright</string>
+    </strings>
+    <bitmaps>
+        <bitmap id="LauncherIcon" filename="icon.png" />
+    </bitmaps>
+</resources>
+
+════════════════════════════════════════════════════════════════════════
+📄 FILE: resources/strings/strings.xml
+════════════════════════════════════════════════════════════════════════
+
+<strings>
+    <string id="AppName">OrangeBright</string>
+</strings>
+
+════════════════════════════════════════════════════════════════════════
+📄 FILE: build.bat (Windows)
+════════════════════════════════════════════════════════════════════════
+
+@echo off
+echo =========================================
+echo OrangeBright Watch Face Builder
+echo Target: fenix 8 Solar 51mm
+echo =========================================
+echo.
+
+REM Check if monkeyc is in PATH
+where monkeyc >nul 2>nul
+if %ERRORLEVEL% NEQ 0 (
+    echo ERROR: monkeyc compiler not found in PATH
+    echo.
+    echo Please install Connect IQ SDK and add to PATH
+    echo SDK Download: https://developer.garmin.com/connect-iq/sdk/
+    echo.
+    pause
+    exit /b 1
+)
+
+echo SDK Found:
+monkeyc --version
+echo.
+
+REM Create build directory
+if not exist "build" mkdir build
+echo Build directory ready
+echo.
+
+REM Build the application
+echo Building application...
+echo Command: monkeyc -f monkey.jungle -o build\OrangeBright.prg -d fenix8solar51mm -y developer_key.pem
+echo.
+
+monkeyc -f monkey.jungle -o build\OrangeBright.prg -d fenix8solar51mm -y developer_key.pem -w
+
+if %ERRORLEVEL% EQU 0 (
+    if exist "build\OrangeBright.prg" (
+        echo.
+        echo =========================================
+        echo BUILD SUCCESSFUL!
+        echo =========================================
+        echo.
+        echo Output file: build\OrangeBright.prg
+        echo.
+        echo Next steps:
+        echo   1. Connect your fenix 8 Solar 51mm to computer
+        echo   2. Copy build\OrangeBright.prg to GARMIN\APPS folder on watch
+        echo   3. Disconnect watch and restart
+        echo   4. Select OrangeBright from watch faces
+        echo.
+    ) else (
+        echo Build completed but output file not found
+        pause
+        exit /b 1
+    )
+) else (
+    echo.
+    echo =========================================
+    echo BUILD FAILED
+    echo =========================================
+    echo.
+    echo Common issues:
+    echo   1. Device ID 'fenix8solar51mm' not in SDK
+    echo      Solution: Update to SDK 7.4.1 or later
+    echo.
+    echo   2. Check error messages above for details
+    echo.
+    pause
+    exit /b 1
+)
+
+pause
+
+════════════════════════════════════════════════════════════════════════
+📄 FILE: build.sh (Linux/Mac)
+════════════════════════════════════════════════════════════════════════
+
+#!/bin/bash
+echo "========================================="
+echo "OrangeBright Watch Face Builder"
+echo "Target: fenix 8 Solar 51mm"
+echo "========================================="
+echo ""
+
+if ! command -v monkeyc &> /dev/null; then
+    echo "ERROR: monkeyc compiler not found in PATH"
+    echo ""
+    echo "Please install Connect IQ SDK and add to PATH:"
+    echo "  export PATH=/path/to/connectiq-sdk/bin:\$PATH"
+    echo ""
+    echo "SDK Download: https://developer.garmin.com/connect-iq/sdk/"
+    exit 1
+fi
+
+echo "SDK Found:"
+monkeyc --version
+echo ""
+
+mkdir -p build
+echo "Build directory ready"
+echo ""
+
+echo "Building application..."
+echo "Command: monkeyc -f monkey.jungle -o build/OrangeBright.prg -d fenix8solar51mm -y developer_key.pem"
+echo ""
+
+monkeyc -f monkey.jungle -o build/OrangeBright.prg -d fenix8solar51mm -y developer_key.pem -w
+
+BUILD_STATUS=$?
+
+echo ""
+if [ $BUILD_STATUS -eq 0 ]; then
+    if [ -f "build/OrangeBright.prg" ]; then
+        FILE_SIZE=$(ls -lh build/OrangeBright.prg | awk '{print $5}')
+        echo "========================================="
+        echo "BUILD SUCCESSFUL!"
+        echo "========================================="
+        echo ""
+        echo "Output file: build/OrangeBright.prg"
+        echo "File size:   $FILE_SIZE"
+        echo ""
+        echo "Next steps:"
+        echo "  1. Connect your fenix 8 Solar 51mm to computer"
+        echo "  2. Copy build/OrangeBright.prg to GARMIN/APPS"
+        echo "  3. Disconnect and restart watch"
+        echo "  4. Select OrangeBright from watch faces"
+        echo ""
+    else
+        echo "Build completed but output file not found"
+        exit 1
+    fi
+else
+    echo "========================================="
+    echo "BUILD FAILED"
+    echo "========================================="
+    echo ""
+    echo "Common issues:"
+    echo "  1. Device ID 'fenix8solar51mm' not in SDK"
+    echo "     Solution: Update to SDK 7.4.1 or later"
+    echo ""
+    echo "  2. Check error messages above for details"
+    echo ""
+    exit 1
+fi
+
+════════════════════════════════════════════════════════════════════════
+📋 הוראות שימוש:
+════════════════════════════════════════════════════════════════════════
+
+1. צור תיקייה חדשה בשם "OrangeBright"
+
+2. צור את מבנה התיקיות הזה:
+   OrangeBright/
+   ├── source/
+   │   ├── OrangeBrightApp.mc
+   │   └── OrangeBrightView.mc
+   ├── resources/
+   │   ├── icon.png (העתק מהפרויקט המקורי!)
+   │   ├── resources.xml
+   │   └── strings/
+   │       └── strings.xml
+   ├── manifest.xml
+   ├── monkey.jungle
+   ├── developer_key.pem (העתק מהפרויקט המקורי!)
+   ├── build.bat
+   └── build.sh
+
+3. העתק את תוכן כל קובץ מלמעלה לקובץ המתאים
+
+4. חשוב! העתק מהפרויקט המקורי שלך:
+   - icon.png → resources/icon.png
+   - developer_key.pem → בשורש הפרויקט
+
+5. הרץ build.bat (Windows) או ./build.sh (Linux/Mac)
+
+6. אם הבנייה הצליחה, תקבל: build/OrangeBright.prg
+
+7. העתק את הקובץ לשעון Garmin שלך!
+
+════════════════════════════════════════════════════════════════════════
+✅ זהו! כל מה שאתה צריך נמצא בקובץ הזה
+════════════════════════════════════════════════════════════════════════
